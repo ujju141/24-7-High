@@ -1,0 +1,488 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Core authenticated user profile and RBAC role assignment.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["SUPER_ADMIN", "MANAGER", "STAFF", "CUSTOMER"] },
+        "staffTitle": { "type": "string", "maxLength": 80 },
+        "loyaltyPoints": { "type": "number" },
+        "membershipLevel": { "type": "string", "enum": ["Bronze", "Silver", "Gold", "Platinum", "Black"] },
+        "ageVerified": { "type": "boolean" },
+        "birthYear": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "UserPrivatePII": {
+      "title": "UserPrivatePII",
+      "description": "Isolated PII sub-document containing user email, phone, and address.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "address": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "CRM record tracking customer loyalty tier, segment, and visit summaries.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "segment": { "type": "string", "enum": ["New", "Regular", "Premium", "Inactive"] },
+        "membershipLevel": { "type": "string", "enum": ["Bronze", "Silver", "Gold", "Platinum", "Black"] },
+        "loyaltyPoints": { "type": "number" },
+        "totalVisits": { "type": "number" },
+        "totalSpend": { "type": "number" },
+        "preferences": { "type": "string", "maxLength": 300 },
+        "lastVisitAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "segment", "membershipLevel", "loyaltyPoints", "createdAt", "updatedAt"]
+    },
+    "Employee": {
+      "title": "Employee",
+      "description": "Staff profile, hospitality role, shift schedule, attendance, and salary record.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": {
+          "type": "string",
+          "enum": [
+            "General Manager", "Bar Manager", "Bartender", "Head Chef",
+            "Assistant Chef", "Waiter", "Cashier", "Receptionist",
+            "Security Staff", "Housekeeping", "Marketing Executive"
+          ]
+        },
+        "systemRole": { "type": "string", "enum": ["SUPER_ADMIN", "MANAGER", "STAFF"] },
+        "shift": { "type": "string", "enum": ["Morning", "Evening", "Night", "Split"] },
+        "attendanceStatus": { "type": "string", "enum": ["On Duty", "Off Duty", "On Leave"] },
+        "monthlySalary": { "type": "number" },
+        "performanceScore": { "type": "number" },
+        "phone": { "type": "string", "maxLength": 32 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "role", "shift", "attendanceStatus", "monthlySalary", "active", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Menu category definition for beverages and food.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "kind": { "type": "string", "enum": ["Alcoholic", "Non-Alcoholic", "Food"] },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "kind", "sortOrder", "createdAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Unified F&B catalog index entry.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "kind": { "type": "string", "enum": ["Beverage", "Food"] },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "price": { "type": "number" },
+        "available": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "kind", "category", "price", "available", "createdAt", "updatedAt"]
+    },
+    "Beverage": {
+      "title": "Beverage",
+      "description": "Alcoholic or non-alcoholic beverage catalog item.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "alcoholType": { "type": "string", "enum": ["Alcoholic", "Non-Alcoholic"] },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "subcategory": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 500 },
+        "price": { "type": "number" },
+        "size": { "type": "string", "maxLength": 40 },
+        "abv": { "type": "number" },
+        "ingredients": { "type": "string", "maxLength": 300 },
+        "allergens": { "type": "string", "maxLength": 200 },
+        "stockQuantity": { "type": "number" },
+        "available": { "type": "boolean" },
+        "bestseller": { "type": "boolean" },
+        "trending": { "type": "boolean" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "alcoholType", "category", "subcategory", "price", "size", "stockQuantity", "available", "createdAt", "updatedAt"]
+    },
+    "FoodItem": {
+      "title": "FoodItem",
+      "description": "Food menu item with dietary and allergen classification.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["STARTERS", "MAIN COURSE", "SNACKS", "DESSERTS"] },
+        "dietary": { "type": "string", "enum": ["Vegetarian", "Non-Vegetarian", "Vegan"] },
+        "description": { "type": "string", "maxLength": 500 },
+        "price": { "type": "number" },
+        "allergens": { "type": "string", "maxLength": 200 },
+        "stockQuantity": { "type": "number" },
+        "available": { "type": "boolean" },
+        "bestseller": { "type": "boolean" },
+        "todaysSpecial": { "type": "boolean" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "dietary", "price", "stockQuantity", "available", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "POS or customer order tracking status, taxes, discount, and payment method.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "tableNumber": { "type": "string", "maxLength": 40 },
+        "channel": { "type": "string", "enum": ["POS", "CustomerApp", "TableService"] },
+        "status": { "type": "string", "enum": ["Placed", "Confirmed", "Preparing", "Ready", "Served", "Completed", "Cancelled"] },
+        "subtotal": { "type": "number" },
+        "discount": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "total": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["Cash", "UPI", "Card", "Online Gateway", "Pending"] },
+        "containsAlcohol": { "type": "boolean" },
+        "ageVerifiedAtOrder": { "type": "boolean" },
+        "itemCount": { "type": "number" },
+        "itemsSummary": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderNumber", "customerId", "status", "subtotal", "taxAmount", "total", "paymentMethod", "containsAlcohol", "createdAt", "updatedAt"]
+    },
+    "OrderItem": {
+      "title": "OrderItem",
+      "description": "Line item belonging to an order.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "kind": { "type": "string", "enum": ["Beverage", "Food"] },
+        "quantity": { "type": "number" },
+        "unitPrice": { "type": "number" },
+        "lineTotal": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "customerId", "itemId", "name", "quantity", "unitPrice", "lineTotal", "createdAt"]
+    },
+    "Table": {
+      "title": "Table",
+      "description": "Lounge table inventory and real-time seating occupancy.",
+      "type": "object",
+      "properties": {
+        "tableNumber": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "category": {
+          "type": "string",
+          "enum": ["Regular", "Premium", "VIP", "Couple Seating", "Group Seating", "Private Party", "Outdoor Seating", "Rooftop Seating"]
+        },
+        "capacity": { "type": "number" },
+        "status": { "type": "string", "enum": ["Available", "Reserved", "Occupied", "Cleaning"] },
+        "minimumSpend": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tableNumber", "category", "capacity", "status", "updatedAt"]
+    },
+    "Reservation": {
+      "title": "Reservation",
+      "description": "Customer table booking with slot lock key to prevent double bookings.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "tableId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tableNumber": { "type": "string", "maxLength": 30 },
+        "tableCategory": { "type": "string", "maxLength": 50 },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "timeSlot": { "type": "string", "maxLength": 20 },
+        "slotLockKey": { "type": "string", "maxLength": 160 },
+        "guests": { "type": "number" },
+        "specialRequests": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["Confirmed", "Seated", "Completed", "Cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "customerName", "tableId", "date", "timeSlot", "guests", "status", "createdAt", "updatedAt"]
+    },
+    "Event": {
+      "title": "Event",
+      "description": "Nightlife event listing with capacity and ticketing availability.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 600 },
+        "date": { "type": "string", "maxLength": 30 },
+        "timing": { "type": "string", "maxLength": 40 },
+        "entryPrice": { "type": "number" },
+        "capacity": { "type": "number" },
+        "bookedCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["Upcoming", "Selling Fast", "Sold Out", "Completed", "Cancelled"] },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "date", "timing", "entryPrice", "capacity", "bookedCount", "status", "createdAt", "updatedAt"]
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "Bar, kitchen, and equipment stock item with valuation and expiry tracking.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Alcoholic Beverages", "Non-Alcoholic Beverages", "Food Ingredients",
+            "Cocktail Ingredients", "Mocktail Ingredients", "Bottles",
+            "Bar Equipment", "Packaging Materials"
+          ]
+        },
+        "unit": { "type": "string", "maxLength": 30 },
+        "quantity": { "type": "number" },
+        "minStock": { "type": "number" },
+        "unitCost": { "type": "number" },
+        "expiryDate": { "type": "string", "maxLength": 30 },
+        "wastageCount": { "type": "number" },
+        "supplierName": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "unit", "quantity", "minStock", "unitCost", "updatedAt"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Vendor record for beverage and culinary procurement.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 80 },
+        "contactName": { "type": "string", "maxLength": 100 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "email": { "type": "string", "maxLength": 140 },
+        "outstandingBalance": { "type": "number" },
+        "status": { "type": "string", "enum": ["Active", "On Hold"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "status", "createdAt", "updatedAt"]
+    },
+    "PurchaseOrder": {
+      "title": "PurchaseOrder",
+      "description": "Procurement order sent to suppliers.",
+      "type": "object",
+      "properties": {
+        "poNumber": { "type": "string", "maxLength": 40 },
+        "supplierName": { "type": "string", "maxLength": 120 },
+        "itemsSummary": { "type": "string", "maxLength": 400 },
+        "totalAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["Ordered", "Received", "Paid", "Cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["poNumber", "supplierName", "totalAmount", "status", "createdAt", "updatedAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Operating expense record for salaries, rent, electricity, marketing, and supplier payouts.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "enum": ["Salaries", "Rent", "Electricity", "Marketing", "Supplier Payment", "COGS", "Maintenance"] },
+        "amount": { "type": "number" },
+        "date": { "type": "string", "maxLength": 30 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "amount", "date", "createdAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Auditable payment and refund record.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "amount": { "type": "number" },
+        "method": { "type": "string", "enum": ["Cash", "UPI", "Card", "Online Gateway"] },
+        "type": { "type": "string", "enum": ["Sale", "Refund"] },
+        "reconciled": { "type": "boolean" },
+        "reference": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "customerId", "amount", "method", "type", "reconciled", "createdAt"]
+    },
+    "Feedback": {
+      "title": "Feedback",
+      "description": "Customer rating and dining/lounge review.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "maxLength": 100 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "maxLength": 600 },
+        "category": { "type": "string", "enum": ["Beverages", "Food", "Ambiance", "Service", "Events"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "customerName", "rating", "comment", "createdAt"]
+    },
+    "LoyaltyLedger": {
+      "title": "LoyaltyLedger",
+      "description": "Customer loyalty points earn and redemption events.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "points": { "type": "number" },
+        "reason": { "type": "string", "maxLength": 200 },
+        "type": { "type": "string", "enum": ["Earned", "Redeemed", "Bonus"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "points", "reason", "type", "createdAt"]
+    },
+    "Promotion": {
+      "title": "Promotion",
+      "description": "Happy-hour offer or promotional campaign.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "code": { "type": "string", "maxLength": 30 },
+        "discountPercent": { "type": "number" },
+        "schedule": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 400 },
+        "active": { "type": "boolean" },
+        "redemptions": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "code", "discountPercent", "active", "createdAt"]
+    },
+    "UploadedDataset": {
+      "title": "UploadedDataset",
+      "description": "Metadata and summary profile of a CSV/XLSX dataset analyzed in AI Business Intelligence.",
+      "type": "object",
+      "properties": {
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fileName": { "type": "string", "maxLength": 200 },
+        "fileFormat": { "type": "string", "maxLength": 20 },
+        "fileSizeBytes": { "type": "number" },
+        "rowCount": { "type": "number" },
+        "columnCount": { "type": "number" },
+        "qualityScore": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["createdBy", "fileName", "fileFormat", "rowCount", "columnCount", "createdAt"]
+    },
+    "AnalyticsReport": {
+      "title": "AnalyticsReport",
+      "description": "Saved Gemini AI dataset analysis report.",
+      "type": "object",
+      "properties": {
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "datasetName": { "type": "string", "maxLength": 200 },
+        "rowCount": { "type": "number" },
+        "columnCount": { "type": "number" },
+        "primaryObjective": { "type": "string", "maxLength": 300 },
+        "topAlgorithm": { "type": "string", "maxLength": 120 },
+        "executiveSummary": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["createdBy", "datasetName", "primaryObjective", "topAlgorithm", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Targeted operational, booking, or promotional alert.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 140 },
+        "message": { "type": "string", "maxLength": 400 },
+        "category": { "type": "string", "enum": ["Order", "Reservation", "LowStock", "Promotion", "System"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "title", "message", "category", "read", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable operational and compliance audit trail.",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorRole": { "type": "string", "maxLength": 40 },
+        "action": { "type": "string", "maxLength": 120 },
+        "targetCollection": { "type": "string", "maxLength": 60 },
+        "details": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "actorRole", "action", "targetCollection", "createdAt"]
+    },
+    "VenueSettings": {
+      "title": "VenueSettings",
+      "description": "Venue hours, alcohol licensing window, minimum drinking age, and tax rates.",
+      "type": "object",
+      "properties": {
+        "minimumDrinkingAge": { "type": "number" },
+        "alcoholServiceStart": { "type": "string", "maxLength": 10 },
+        "alcoholServiceEnd": { "type": "string", "maxLength": 10 },
+        "enforceAlcoholHours": { "type": "boolean" },
+        "exciseLicenseNumber": { "type": "string", "maxLength": 80 },
+        "jurisdiction": { "type": "string", "maxLength": 100 },
+        "gstFoodPercent": { "type": "number" },
+        "gstAlcoholPercent": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["minimumDrinkingAge", "alcoholServiceStart", "alcoholServiceEnd", "gstFoodPercent", "gstAlcoholPercent", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "User profiles and RBAC roles" },
+    "/users/{userId}/private/{docId}": { "schema": { "$ref": "#/entities/UserPrivatePII" }, "description": "Isolated user PII" },
+    "/customers/{customerId}": { "schema": { "$ref": "#/entities/Customer" }, "description": "CRM customer profiles and segments" },
+    "/employees/{employeeId}": { "schema": { "$ref": "#/entities/Employee" }, "description": "Staff directory, shifts, attendance, and payroll" },
+    "/categories/{categoryId}": { "schema": { "$ref": "#/entities/Category" }, "description": "Menu categories" },
+    "/products/{productId}": { "schema": { "$ref": "#/entities/Product" }, "description": "Unified F&B index" },
+    "/beverages/{beverageId}": { "schema": { "$ref": "#/entities/Beverage" }, "description": "Alcoholic & non-alcoholic beverages" },
+    "/food_items/{foodId}": { "schema": { "$ref": "#/entities/FoodItem" }, "description": "Kitchen food items" },
+    "/orders/{orderId}": { "schema": { "$ref": "#/entities/Order" }, "description": "POS and customer orders" },
+    "/order_items/{orderItemId}": { "schema": { "$ref": "#/entities/OrderItem" }, "description": "Order line items" },
+    "/tables/{tableId}": { "schema": { "$ref": "#/entities/Table" }, "description": "Lounge tables and seating zones" },
+    "/reservations/{reservationId}": { "schema": { "$ref": "#/entities/Reservation" }, "description": "Table reservations" },
+    "/events/{eventId}": { "schema": { "$ref": "#/entities/Event" }, "description": "Lounge events and nightlife calendar" },
+    "/inventory/{inventoryId}": { "schema": { "$ref": "#/entities/InventoryItem" }, "description": "Stock items and alerts" },
+    "/suppliers/{supplierId}": { "schema": { "$ref": "#/entities/Supplier" }, "description": "Vendor directory" },
+    "/purchases/{purchaseId}": { "schema": { "$ref": "#/entities/PurchaseOrder" }, "description": "Supplier purchase orders" },
+    "/expenses/{expenseId}": { "schema": { "$ref": "#/entities/Expense" }, "description": "Operating expenses" },
+    "/payments/{paymentId}": { "schema": { "$ref": "#/entities/Payment" }, "description": "Payment and refund transactions" },
+    "/feedback/{feedbackId}": { "schema": { "$ref": "#/entities/Feedback" }, "description": "Customer reviews and ratings" },
+    "/loyalty_points/{entryId}": { "schema": { "$ref": "#/entities/LoyaltyLedger" }, "description": "Loyalty points ledger" },
+    "/promotions/{promotionId}": { "schema": { "$ref": "#/entities/Promotion" }, "description": "Happy-hour and promo campaigns" },
+    "/uploaded_datasets/{datasetId}": { "schema": { "$ref": "#/entities/UploadedDataset" }, "description": "Uploaded analytics dataset metadata" },
+    "/analytics_reports/{reportId}": { "schema": { "$ref": "#/entities/AnalyticsReport" }, "description": "Saved Gemini AI reports" },
+    "/notifications/{notificationId}": { "schema": { "$ref": "#/entities/Notification" }, "description": "User and staff notifications" },
+    "/audit_logs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Immutable operational audit logs" },
+    "/settings/{settingId}": { "schema": { "$ref": "#/entities/VenueSettings" }, "description": "Venue compliance and tax settings" }
+  }
+}

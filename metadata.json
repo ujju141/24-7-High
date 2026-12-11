@@ -1,0 +1,8 @@
+{
+  "name": "24×7 HIGH",
+  "description": "Where Every Hour Becomes an Experience. AI-powered luxury bar, lounge and restaurant management platform with POS, reservations, inventory, CRM, and Gemini Business Intelligence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
